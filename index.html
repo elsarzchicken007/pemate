@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PE-MATE PRO | 체육교사 올인원 수업·진도·관찰·기록 매니저</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Google Fonts (Noto Sans KR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- SheetJS (XLSX) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- html2canvas -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-inner shrink-0">
+          <i class="fa-solid fa-person-running text-white text-base sm:text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-sm sm:text-lg tracking-tight text-white whitespace-nowrap shrink-0">PE-MATE <span class="text-sky-400">PRO</span></h1>
+            <button onclick="openLoginModal()" id="headerTeacherBtn" class="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 shrink-0 transition" title="교사 로그인/로그아웃">
+              <i id="headerTeacherIcon" class="fa-solid fa-right-to-bracket text-[10px] sm:text-xs"></i>
+            </button>
+          </div>
+          <p id="headerSchoolInfo" class="text-[10px] sm:text-[11px] text-slate-400 truncate">학교 및 교사를 설정해 주세요</p>
+        </div>
+      </div>
+
+      <!-- 우측 관리 버튼 (모바일: 아이콘 전용 / PC: 아이콘 + 텍스트) -->
+      <div id="headerRightControls" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="switchTab('timetable')" id="headerTimetableBtn" title="시간표 관리" class="flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-amber-300 transition">
+          <i class="fa-solid fa-table-cells"></i>
+          <span class="hidden sm:inline">시간표 관리</span>
+        </button>
+        <button onclick="openRosterModal()" title="학생·동아리 명단" class="flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-sky-300 transition">
+          <i class="fa-solid fa-users"></i>
+          <span class="hidden sm:inline">학생·동아리 명단</span>
+        </button>
+        <button onclick="openSchoolModal()" title="학교설정" class="flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs sm:text-sm font-semibold text-white shadow transition">
+          <i class="fa-solid fa-school"></i>
+          <span class="hidden sm:inline">학교설정</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 메인 네비게이션 탭 -->
+    <nav id="mainNav" class="bg-slate-800/90 border-t border-slate-700/80">
+      <div class="max-w-7xl mx-auto px-1.5 sm:px-6 py-1.5 grid grid-cols-5 sm:flex sm:items-center gap-1 sm:gap-2">
+        <button onclick="switchTab('today')" data-tab="today" class="tab-btn active flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-4 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap transition">
+          <i class="fa-solid fa-calendar-day text-sm sm:text-base"></i><span>오늘하루</span>
+        </button>
+        <button onclick="switchTab('progress')" data-tab="progress" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-4 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap transition">
+          <i class="fa-solid fa-list-check text-sm sm:text-base"></i><span>수업진도</span>
+        </button>
+        <button onclick="switchTab('eval')" data-tab="eval" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-4 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap transition">
+          <i class="fa-solid fa-clipboard-check text-sm sm:text-base"></i><span>관찰·기록</span>
+        </button>
+        <button onclick="switchTab('resources')" data-tab="resources" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-4 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap transition">
+          <i class="fa-solid fa-folder-open text-sm sm:text-base"></i><span>수업자료</span>
+        </button>
+        <button onclick="switchTab('tools')" data-tab="tools" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-4 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap transition">
+          <i class="fa-solid fa-stopwatch text-sm sm:text-base"></i><span>수업도구</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 로그아웃 시 전체 잠금 화면 -->
+  <div id="logoutLockScreen" class="hidden flex-1 flex items-center justify-center p-6">
+    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 max-w-sm w-full p-8 text-center space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-user-lock"></i>
+      </div>
+      <div class="space-y-1">
+        <h2 class="text-lg font-extrabold text-slate-800">로그인이 필요합니다</h2>
+        <p class="text-xs text-slate-500">학교 코드·이름·PIN 번호로 로그인하면<br/>공유 데이터와 내 개인 데이터가 동기화됩니다.</p>
+      </div>
+      <button type="button" onclick="openLoginModal()" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow transition">
+        교사 로그인
+      </button>
+    </div>
+  </div>
+
+  <!-- 메인 컨텐츠 영역 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6">
+
+    <!-- ==================== 1. 오늘수업 탭 ==================== -->
+    <section id="tab-today" class="tab-section space-y-5">
+      <!-- 날씨 · 미세먼지 · 오늘의 급식 대시보드 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
+        <!-- 날씨 & 미세먼지 카드 -->
+        <div id="todayWeatherCard" class="bg-gradient-to-br from-sky-50 to-white border border-sky-200 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="weatherIcon" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl sm:text-2xl shrink-0">
+              <i class="fa-solid fa-cloud-sun"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-baseline gap-1.5">
+                <span id="weatherTemp" class="text-lg sm:text-2xl font-black text-slate-800">--°</span>
+                <span id="weatherDesc" class="text-xs sm:text-sm font-bold text-slate-600 truncate">날씨 불러오는 중...</span>
+              </div>
+              <div id="weatherSub" class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5 truncate">
+                학교 기준 · 강수 --%
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            <span id="pm10Badge" class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-slate-100 text-slate-600 whitespace-nowrap">미세 --</span>
+            <span id="pm25Badge" class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-slate-100 text-slate-600 whitespace-nowrap">초미세 --</span>
+          </div>
+        </div>
+
+        <!-- 오늘의 급식 카드 -->
+        <div id="todayMealCard" class="bg-gradient-to-br from-amber-50 to-white border border-amber-200 rounded-2xl p-3 sm:p-4 flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-extrabold text-amber-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-utensils text-amber-600"></i>
+              <span id="mealTitle">오늘의 급식 (중식)</span>
+            </span>
+            <span id="mealCal" class="text-[10px] sm:text-[11px] font-bold text-amber-700/80 whitespace-nowrap"></span>
+          </div>
+          <p id="mealMenu" class="text-xs sm:text-[13px] font-semibold text-slate-700 leading-relaxed line-clamp-2 sm:line-clamp-none">
+            급식 정보를 불러오는 중...
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button onclick="changeTodayDate(-1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <div class="flex items-center gap-2">
+            <input type="date" id="todayDateInput" onchange="renderTodayTab()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm sm:text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <span id="todayDayBadge" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs sm:text-sm font-extrabold">--</span>
+          </div>
+          <button onclick="changeTodayDate(1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetTodayDate()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-bold hover:bg-slate-700">오늘로 이동</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-chalkboard-user text-sky-600"></i>
+            <span>오늘의 수업</span>
+          </h2>
+          <span id="todayTeacherLabel" class="text-xs font-semibold text-slate-500"></span>
+        </div>
+        <div id="todayMyClassesList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-location-dot text-emerald-600"></i>
+            <span>체육과 전체 교시별 장소 현황</span>
+          </h2>
+          <span id="todayConflictSummary" class="text-xs font-bold"></span>
+        </div>
+        <p class="text-[11px] text-slate-500">각 교사가 등록한 시간표와 <strong>[수업진도]의 기본 장소</strong>(또는 오늘 임시 변경 장소)를 자동으로 불러와 중복 여부를 확인합니다.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[540px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 text-center font-bold w-16">교시</th>
+                <th id="todayDeptTeachersHeader" class="py-2.5 px-3 text-left font-bold">교사별 수업 및 장소</th>
+                <th class="py-2.5 px-3 text-center font-bold w-28">공간 상태</th>
+              </tr>
+            </thead>
+            <tbody id="todayDeptVenueBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 시간표 관리 ==================== -->
+    <section id="tab-timetable" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5 space-y-3 sm:space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div>
+            <h2 class="text-sm sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-calendar-week text-sky-600"></i>
+              <span>주간 고정 시간표 관리</span>
+            </h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">여기서는 <strong>학급·동아리만</strong> 배정하세요. 수업 장소는 [수업진도] 또는 [수업 템플릿]에서 차시별로 설정합니다.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <select id="ttTeacherSelect" onchange="renderTimetableTab()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50"></select>
+            <button onclick="exportTimetableImage()" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-image"></i><span>내 시간표 이미지 저장</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="timetableCaptureArea" class="bg-white p-2 sm:p-4 rounded-xl border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <h3 id="ttCaptureTitle" class="font-extrabold text-xs sm:text-base text-slate-800">주간 시간표</h3>
+              <span id="ttTotalHoursBadge" class="px-2 sm:px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200 text-[10px] sm:text-xs font-extrabold whitespace-nowrap">총 0시간</span>
+            </div>
+            <span id="ttCaptureSub" class="text-[10px] sm:text-xs text-slate-400"></span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse table-fixed sm:min-w-[520px]">
+              <thead>
+                <tr class="bg-slate-800 text-white text-[11px] sm:text-sm">
+                  <th class="py-1.5 sm:py-2.5 px-1 sm:px-2 w-8 sm:w-16 text-center border border-slate-700">
+                    <span class="sm:hidden">#</span><span class="hidden sm:inline">교시</span>
+                  </th>
+                  <th class="py-1.5 sm:py-2.5 px-1 sm:px-2 text-center border border-slate-700">월</th>
+                  <th class="py-1.5 sm:py-2.5 px-1 sm:px-2 text-center border border-slate-700">화</th>
+                  <th class="py-1.5 sm:py-2.5 px-1 sm:px-2 text-center border border-slate-700">수</th>
+                  <th class="py-1.5 sm:py-2.5 px-1 sm:px-2 text-center border border-slate-700">목</th>
+                  <th class="py-1.5 sm:py-2.5 px-1 sm:px-2 text-center border border-slate-700">금</th>
+                </tr>
+              </thead>
+              <tbody id="timetableGridBody" class="divide-y divide-slate-200 text-[10px] sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5 space-y-2.5 sm:space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-indigo-600"></i>
+            <span>체육과 전체 교사 주간 통합 시간표</span>
+          </h3>
+          <span class="text-[10px] sm:text-[11px] font-bold text-slate-500">같은 학교 코드 교사 자동 집계</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse table-fixed text-[10px] sm:text-xs sm:min-w-[640px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-1.5 sm:py-2 px-1 sm:px-2 w-7 sm:w-14 text-center font-bold border">
+                  <span class="sm:hidden">#</span><span class="hidden sm:inline">교시</span>
+                </th>
+                <th class="py-1.5 sm:py-2 px-1 sm:px-2 text-center font-bold border">월</th>
+                <th class="py-1.5 sm:py-2 px-1 sm:px-2 text-center font-bold border">화</th>
+                <th class="py-1.5 sm:py-2 px-1 sm:px-2 text-center font-bold border">수</th>
+                <th class="py-1.5 sm:py-2 px-1 sm:px-2 text-center font-bold border">목</th>
+                <th class="py-1.5 sm:py-2 px-1 sm:px-2 text-center font-bold border">금</th>
+              </tr>
+            </thead>
+            <tbody id="allTeachersTimetableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 수업 진도 탭 ==================== -->
+    <section id="tab-progress" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5 space-y-3 sm:space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div>
+            <h2 class="text-sm sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-table-list text-sky-600"></i>
+              <span>학년별 진도 달성 체크표</span>
+            </h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">1열에 <strong>차시·수업 내용·기본 수업 장소</strong>가 표시됩니다. 각 학급 칸을 클릭해 진도 달성(✔ 및 날짜)을 체크하세요.</p>
+          </div>
+          <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+            <select id="progressGradeSelect" onchange="renderProgressTab()" class="flex-1 sm:flex-none px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-extrabold text-slate-800 bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+            <button onclick="openTemplateManagerModal()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0">
+              <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i><span>수업 템플릿 관리</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 sm:p-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-end justify-between gap-2.5 sm:gap-3">
+          <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-2 flex-1">
+            <div class="flex-1 min-w-0 sm:min-w-[180px]">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">수업 템플릿 불러오기 (수업 내용 + 장소 자동 적용)</label>
+              <select id="progressTemplateSelect" class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold bg-white"></select>
+            </div>
+            <div class="grid grid-cols-2 sm:flex items-center gap-1.5 sm:gap-2">
+              <button onclick="applyTemplateToMatrix('append')" class="px-2.5 sm:px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap">
+                <i class="fa-solid fa-plus mr-1"></i>뒤에 이어 붙이기
+              </button>
+              <button onclick="applyTemplateToMatrix('replace')" class="px-2.5 sm:px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap">
+                <i class="fa-solid fa-rotate mr-1"></i>새로 덮어쓰기
+              </button>
+            </div>
+          </div>
+          <button onclick="addMatrixRow()" class="w-full sm:w-auto px-3 sm:px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap">
+            <i class="fa-solid fa-plus mr-1"></i>수업 1차시 직접 추가
+          </button>
+        </div>
+
+        <div class="overflow-auto max-h-[65vh] sm:max-h-[70vh] -mx-3 sm:mx-0 border-t border-b sm:border border-slate-200 sm:rounded-xl relative">
+          <table class="w-full border-separate border-spacing-0 text-xs sm:text-sm">
+            <thead id="progressMatrixHead" class="sticky top-0 z-30"></thead>
+            <tbody id="progressMatrixBody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+        <p class="sm:hidden text-[10px] text-slate-400 text-right -mt-2">
+          <i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>상하·좌우로 밀어 다른 차시와 반을 확인하세요
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 관찰·기록 탭 (점수 / 학생 기록 / 학급 메모) ==================== -->
+    <section id="tab-eval" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5 space-y-3 sm:space-y-4">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-slate-200 pb-3">
+          <div class="grid grid-cols-2 sm:inline-flex bg-slate-100 p-1 rounded-xl gap-1 w-full sm:w-auto">
+            <button onclick="switchEvalSubTab('score')" id="subtab-score" class="subtab-btn active px-2 sm:px-4 py-2 rounded-lg text-[11px] sm:text-sm font-extrabold text-slate-600 transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i class="fa-solid fa-calculator shrink-0"></i><span>수행평가 점수</span>
+            </button>
+            <button onclick="switchEvalSubTab('obs')" id="subtab-obs" class="subtab-btn px-2 sm:px-4 py-2 rounded-lg text-[11px] sm:text-sm font-extrabold text-slate-600 transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i class="fa-solid fa-user-pen shrink-0"></i>
+              <span class="sm:hidden">관찰·기록/메모</span>
+              <span class="hidden sm:inline">관찰·기록 & 수업 메모</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+            <span id="evalAutoClassBadge" class="hidden text-[11px] px-2 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold whitespace-nowrap"></span>
+            <select id="evalClassSelect" onchange="renderEvalTab()" class="flex-1 sm:flex-none px-2.5 sm:px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-extrabold text-slate-800 bg-sky-50"></select>
+            <button onclick="openEvalCriteriaModal()" id="btnEvalCriteria" class="px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1 whitespace-nowrap shrink-0">
+              <i class="fa-solid fa-sliders"></i><span>영역·배점 관리</span>
+            </button>
+            <button onclick="openExcelExportModal()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1 whitespace-nowrap shrink-0">
+              <i class="fa-solid fa-file-excel"></i><span>엑셀 저장</span>
+            </button>
+            <button onclick="openExcelImportModal()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1 whitespace-nowrap shrink-0">
+              <i class="fa-solid fa-file-import"></i><span>엑셀 불러오기</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="evalScoreView" class="space-y-3">
+          <!-- 성별 필터 (전체 / 남 / 여) -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+              <button type="button" onclick="setEvalGenderFilter('all')" data-gender="all" class="eval-gender-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-800 shadow-xs transition">전체</button>
+              <button type="button" onclick="setEvalGenderFilter('남')" data-gender="남" class="eval-gender-btn px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-500 hover:text-sky-700 transition">남학생</button>
+              <button type="button" onclick="setEvalGenderFilter('여')" data-gender="여" class="eval-gender-btn px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-500 hover:text-rose-700 transition">여학생</button>
+            </div>
+            <span id="evalGenderCount" class="text-[11px] sm:text-xs font-bold text-slate-500 whitespace-nowrap"></span>
+          </div>
+
+          <div class="overflow-auto max-h-[65vh] sm:max-h-[70vh] -mx-3 sm:mx-0 border-t border-b sm:border border-slate-200 sm:rounded-xl relative">
+            <table class="w-full border-separate border-spacing-0 text-xs sm:text-sm min-w-[480px] sm:min-w-[600px]">
+              <thead>
+                <tr id="evalScoreHeadRow" class="bg-slate-800 text-white"></tr>
+              </thead>
+              <tbody id="evalScoreTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-400 text-right -mt-1">
+            <i class="fa-solid fa-keyboard mr-1"></i>점수 입력 후 <strong>Enter</strong>를 누르면 아래 학생으로 이동합니다
+          </p>
+        </div>
+
+        <div id="evalObsView" class="hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
+            <p class="text-xs font-bold text-amber-900">
+              <i class="fa-solid fa-lock mr-1"></i>학급 메모는 내 계정으로 클라우드 동기화되며, <strong>학생 관찰·기록은 보안상 이 기기 로컬에만 저장</strong>됩니다. 현재 교시 수업 반이 자동으로 먼저 선택됩니다.
+            </p>
+            <div class="flex items-center gap-1.5">
+              <button onclick="selectClassByCurrentPeriod(true)" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-white text-[11px] font-extrabold">
+                <i class="fa-solid fa-clock mr-1"></i>현재 교시 반으로 이동
+              </button>
+              <button onclick="openClassMemoModalFromEval()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-extrabold">
+                <i class="fa-solid fa-note-sticky mr-1"></i>이 반 수업 메모 추가
+              </button>
+            </div>
+          </div>
+
+          <!-- 해당 반 누적 수업 메모 모아보기 -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-note-sticky text-sky-600"></i>
+                <span id="evalClassMemoHeading">학급 누적 수업 메모</span>
+              </h3>
+              <span id="evalClassMemoCount" class="text-[11px] font-bold text-sky-700">총 0건</span>
+            </div>
+            <div id="evalClassMemoList" class="max-h-48 overflow-y-auto space-y-2 text-xs text-slate-700"></div>
+          </div>
+
+          <!-- 학생별 누적 관찰·기록 -->
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-xs sm:text-sm min-w-[600px]">
+              <thead>
+                <tr class="bg-slate-800 text-white">
+                  <th class="py-2.5 px-2 w-14 text-center">번호</th>
+                  <th class="py-2.5 px-3 w-32 text-left">이름 (성별)</th>
+                  <th class="py-2.5 px-3 text-left">누적 관찰·기록</th>
+                  <th class="py-2.5 px-3 w-28 text-center">기록 추가</th>
+                </tr>
+              </thead>
+              <tbody id="evalObsTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 수업자료 탭 ==================== -->
+    <section id="tab-resources" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-photo-film text-sky-600"></i>
+              <span>체육 수업자료실 (유튜브·간단설명)</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">설명이 긴 자료 카드는 클릭하면 전체 내용을 펼쳐서 볼 수 있습니다.</p>
+          </div>
+          <button onclick="openResourceModal()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-plus"></i><span>새 수업자료 등록</span>
+          </button>
+        </div>
+
+        <!-- 상단 서브 탭 전환 (학교 공유 / 개인) -->
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+          <button type="button" onclick="switchResourceScope('shared')" id="res-subtab-shared" class="subtab-btn active px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-school"></i><span>학교 공유 자료</span>
+          </button>
+          <button type="button" onclick="switchResourceScope('personal')" id="res-subtab-personal" class="subtab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-lock"></i><span>개인 자료</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="resourceCategoryBar"></div>
+        <div id="resourcesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 수업도구 탭 ==================== -->
+    <section id="tab-tools" class="tab-section hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- 좌측: 활동 타이머 + 바로 아래 간이 경기 점수판 -->
+        <div class="space-y-5">
+          <!-- 경기 / 활동 타이머 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-hourglass-half text-sky-600"></i><span>경기 / 활동 타이머</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">종료 시 자동으로 호루라기 종료음이 울립니다. (새로고침해도 유지)</p>
+            </div>
+            <div class="text-center py-3 bg-slate-900 rounded-2xl text-white">
+              <div id="timerDisplay" class="text-4xl sm:text-5xl font-black tracking-wider font-mono text-sky-400">05:00</div>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              <button onclick="setTimerPreset(60)" class="py-2 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-800 font-extrabold text-xs sm:text-sm">1분</button>
+              <button onclick="setTimerPreset(180)" class="py-2 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-800 font-extrabold text-xs sm:text-sm">3분</button>
+              <button onclick="setTimerPreset(300)" class="py-2 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-800 font-extrabold text-xs sm:text-sm">5분</button>
+              <button onclick="setTimerPreset(600)" class="py-2 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-800 font-extrabold text-xs sm:text-sm">10분</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="startTimer()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">시작</button>
+              <button onclick="pauseTimer()" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm">일시정지</button>
+              <button onclick="resetTimer()" class="py-2.5 rounded-xl bg-slate-600 hover:bg-slate-500 text-white font-bold text-sm">초기화</button>
+            </div>
+          </div>
+
+          <!-- 간이 경기 점수판 (타이머 바로 아래) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-trophy text-rose-500"></i><span>간이 경기 점수판</span>
+              </h3>
+              <button onclick="resetScoreboard()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600">점수 초기화</button>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center space-y-2">
+                <input type="text" id="scoreHomeName" oninput="saveScoreboardState()" value="청팀 (HOME)" class="w-full text-center font-extrabold text-blue-800 bg-transparent border-b border-blue-200 pb-1 text-sm focus:outline-none" />
+                <div id="scoreHome" class="text-5xl font-black text-blue-700 py-2">0</div>
+                <div class="flex justify-center gap-2">
+                  <button onclick="changeScore('home', -1)" class="w-10 h-10 rounded-xl bg-white border border-blue-200 font-black text-blue-700 text-lg">-1</button>
+                  <button onclick="changeScore('home', 1)" class="w-14 h-10 rounded-xl bg-blue-600 text-white font-black text-lg shadow">+1</button>
+                </div>
+              </div>
+              <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-center space-y-2">
+                <input type="text" id="scoreAwayName" oninput="saveScoreboardState()" value="백팀 (AWAY)" class="w-full text-center font-extrabold text-rose-800 bg-transparent border-b border-rose-200 pb-1 text-sm focus:outline-none" />
+                <div id="scoreAway" class="text-5xl font-black text-rose-700 py-2">0</div>
+                <div class="flex justify-center gap-2">
+                  <button onclick="changeScore('away', -1)" class="w-10 h-10 rounded-xl bg-white border border-rose-200 font-black text-rose-700 text-lg">-1</button>
+                  <button onclick="changeScore('away', 1)" class="w-14 h-10 rounded-xl bg-rose-600 text-white font-black text-lg shadow">+1</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: 컴팩트 전자 호루라기 + 스탑워치 -->
+        <div class="space-y-5">
+          <!-- 전자 호루라기 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-amber-500"></i><span>전자 호루라기</span>
+              </h3>
+              <span class="text-[11px] text-slate-400">터치 시 즉시 발음</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onpointerdown="playWhistle('short')" class="select-none py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-white font-extrabold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-volume-high"></i><span>짧게(1회)</span>
+              </button>
+              <button onpointerdown="playWhistle('long')" class="select-none py-2.5 px-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-extrabold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-bell"></i><span>길게(종료)</span>
+              </button>
+              <button onpointerdown="playWhistle('double')" class="select-none py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-extrabold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-repeat"></i><span>2회(집합)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 스탑워치 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-stopwatch text-emerald-600"></i><span>스탑워치 (기록 계측)</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">달리기·체력측정 구간 랩타임 기록 지원 (새로고침해도 유지)</p>
+            </div>
+            <div class="text-center py-3 bg-slate-900 rounded-2xl text-white">
+              <div id="stopwatchDisplay" class="text-4xl sm:text-5xl font-black tracking-wider font-mono text-emerald-400">00:00.00</div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button onclick="startStopwatch()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm">시작</button>
+              <button onclick="pauseStopwatch()" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs sm:text-sm">정지</button>
+              <button onclick="lapStopwatch()" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm">랩기록</button>
+              <button onclick="resetStopwatch()" class="py-2.5 rounded-xl bg-slate-600 hover:bg-slate-500 text-white font-bold text-xs sm:text-sm">초기화</button>
+            </div>
+            <div id="stopwatchLaps" class="max-h-28 overflow-y-auto text-xs space-y-1 bg-slate-50 p-2 rounded-xl border border-slate-200">
+              <p class="text-slate-400 text-center">랩타임 기록이 여기에 표시됩니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단: 성별 반영 학급 랜덤 팀 편성 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-people-group text-indigo-600"></i><span>팀 편성</span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">학생 명단의 성별(남/여) 정보를 반영해 공정하게 팀을 나눕니다.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">대상 학급·동아리</label>
+            <select id="teamClassSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-slate-50"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">성별 편성 방식</label>
+            <select id="teamGenderMode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-slate-50">
+              <option value="mixed">남녀 고르게 섞기 (혼성)</option>
+              <option value="separate">남녀 따로 편성 (동성)</option>
+              <option value="random">완전 랜덤 (성별 무관)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">팀 수 (모둠 수)</label>
+            <div class="flex gap-1.5">
+              <input type="number" id="teamCountInput" value="4" min="2" max="12" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-center" />
+              <button onclick="generateRandomTeams()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold whitespace-nowrap">편성</button>
+            </div>
+          </div>
+        </div>
+        <div id="teamResultContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="col-span-full text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+            학급과 성별 편성 방식을 선택한 뒤 [편성] 버튼을 눌러주세요.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 모달 0: 교사 로그인 (학교 코드 + 이름 + PIN) ==================== -->
+  <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-user-lock text-sky-600"></i><span>교사 로그인 / 전환</span>
+        </h3>
+        <button type="button" onclick="closeModal('loginModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">학교 코드 (같은 학교 교사 공통)</label>
+          <input
+            id="loginSchoolCodeInput"
+            type="text"
+            placeholder="예: 금릉중학교 또는 학교코드"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500"
+          />
+          <p class="text-[10px] text-slate-400 mt-0.5">※ 같은 학교 코드를 입력한 선생님끼리 장소·시간표·진도표·공유 자료를 함께 봅니다.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">선생님 성함</label>
+          <input
+            id="loginNameInput"
+            type="text"
+            placeholder="선생님 성함 입력"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">PIN 번호 (숫자 4자리)</label>
+          <input
+            id="loginPinInput"
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="4"
+            placeholder="••••"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-center text-lg font-extrabold tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-sky-500"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <button
+          type="button"
+          onclick="handleTeacherLogin()"
+          class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow"
+        >
+          로그인 (신규 교사 자동 등록)
+        </button>
+        <button
+          type="button"
+          onclick="handleTeacherLogout()"
+          class="w-full py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-sm"
+        >
+          로그아웃
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 1: 학교설정 및 교시 시간 설정 ==================== -->
+  <div id="schoolModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-school text-sky-600"></i><span>학교 및 교시 시간 설정</span>
+        </h3>
+        <button onclick="closeModal('schoolModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-700">학교명 검색 (NEIS 나이스 연동)</label>
+        <div class="flex gap-2">
+          <input type="text" id="schoolSearchInput" onkeydown="if(event.key==='Enter'){event.preventDefault();searchSchoolNeis();}" placeholder="예: 금릉중학교" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <button onclick="searchSchoolNeis()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 shrink-0">검색</button>
+        </div>
+        <div id="schoolSearchResults" class="space-y-1 max-h-32 overflow-y-auto"></div>
+        <p class="text-xs text-sky-700 font-bold">현재 설정 학교: <span id="currentSchoolNameDisplay">미설정</span></p>
+      </div>
+
+      <!-- 교시별 시작/종료 시간 설정 -->
+      <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-extrabold text-slate-800">
+            <i class="fa-solid fa-clock text-sky-600 mr-1"></i>교시별 수업 시간 설정 (관찰·기록 시 현재 수업 반 자동 선택 기준)
+          </div>
+          <span id="autoSchoolLevelBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">중학교 (45분 수업)</span>
+        </div>
+
+        <div class="bg-white p-2.5 rounded-lg border border-sky-200 flex flex-wrap items-end gap-2 text-xs">
+          <div class="min-w-[90px]">
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">수업 시간</label>
+            <select id="autoClassDuration" onchange="updateAutoSchoolLevelBadge(Number(this.value))" class="w-full px-2 py-1.5 rounded border border-slate-300 font-bold text-slate-800 bg-slate-50">
+              <option value="45">중학교 (45분)</option>
+              <option value="50">고등학교 (50분)</option>
+            </select>
+          </div>
+          <div class="min-w-[95px]">
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">1교시 시작</label>
+            <input type="time" id="autoFirstStart" value="09:00" class="w-full px-2 py-1.5 rounded border border-slate-300 font-bold text-slate-800" />
+          </div>
+          <div class="min-w-[90px]">
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">점심시간 위치</label>
+            <select id="autoLunchAfter" class="w-full px-2 py-1.5 rounded border border-slate-300 font-bold text-slate-800 bg-slate-50">
+              <option value="3">3교시 후</option>
+              <option value="4" selected>4교시 후</option>
+              <option value="5">5교시 후</option>
+            </select>
+          </div>
+          <div class="w-20">
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">점심(분)</label>
+            <input type="number" id="autoLunchMinutes" value="50" min="30" max="120" step="5" class="w-full px-2 py-1.5 rounded border border-slate-300 font-bold text-center text-slate-800" />
+          </div>
+          <button type="button" onclick="autoFillPeriodTimes()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs shadow-xs shrink-0">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>자동 채우기
+          </button>
+        </div>
+
+        <div id="periodTimesEditor" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700">수업 장소 목록 (쉼표 구분 · 학교 공유)</label>
+          <input type="text" id="venuesInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700">담당 학급·동아리 목록 (쉼표 구분 · 개인)</label>
+          <input type="text" id="classesInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+      </div>
+
+      <!-- 로컬 백업 / 복원 -->
+      <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+        <h4 class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>내 개인 기록 직접 백업 및 복원 (JSON)</span>
+        </h4>
+        <p class="text-[11px] text-amber-800/80">
+          담당 학급·명단·평가 기준·학급 메모·개인 자료는 <strong>개인 계정으로 클라우드 동기화</strong>되며, <strong>수행평가 점수·학생 관찰·기록은 보안상 이 기기 로컬에만 저장</strong>됩니다. 기기 이전 시 백업 파일(JSON) 또는 엑셀 저장·불러오기를 이용하세요.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" onclick="exportPersonalBackup()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold shadow-xs transition">
+            <i class="fa-solid fa-download mr-1"></i>백업 파일 저장
+          </button>
+          <label class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold cursor-pointer transition">
+            <i class="fa-solid fa-upload mr-1"></i>백업 파일 복원
+            <input type="file" accept=".json" onchange="importPersonalBackup(event)" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+        <button onclick="saveSchoolSettings()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-extrabold shadow">설정 저장</button>
+      </div>
+
+      <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-2xl p-4 space-y-2 border border-slate-700">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-person-running text-sky-400 text-lg"></i>
+          <span class="font-extrabold text-sm">PE-MATE PRO 프로그램 안내</span>
+        </div>
+        <p class="text-xs text-slate-200 leading-relaxed">이 프로그램은 <strong>체육교사의 정신 건강</strong>을 위해 개발되었습니다.</p>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-300 border-t border-slate-700/80">
+          <span>개발자: <strong class="text-white">체육교사 LKH</strong></span>
+          <div class="flex items-center gap-2">
+            <span>문의: <a href="mailto:lunais@naver.com" class="text-sky-400 underline font-bold">lunais@naver.com</a></span>
+            <button onclick="copyDevEmail()" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-[11px] text-white">이메일 복사</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 2: 학생·동아리 명단 관리 ==================== -->
+  <div id="rosterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-users text-sky-600"></i><span>학생·동아리 명단 관리 (내 계정 동기화)</span>
+        </h3>
+        <button onclick="closeModal('rosterModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <select id="rosterClassSelect" onchange="renderRosterModalList()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-extrabold bg-sky-50"></select>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="downloadRosterTemplate()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-700 flex items-center gap-1">
+            <i class="fa-solid fa-download"></i><span>엑셀 양식 다운로드</span>
+          </button>
+          <label class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shadow-xs">
+            <i class="fa-solid fa-file-excel"></i><span>엑셀 파일 불러오기</span>
+            <input type="file" id="rosterExcelInput" accept=".xlsx,.xls,.csv" onchange="importRosterExcel(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-500">
+        ※ 정규 학급·동아리 명단은 선생님 개인 계정(이름+PIN)에 저장되며 PC·모바일에서 자동 동기화됩니다.
+      </p>
+
+      <textarea id="rosterBulkTextarea" rows="7" placeholder="1 김민준 남&#10;2 이서연 여" class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+      <div class="flex justify-between items-center pt-1">
+        <span id="rosterCountLabel" class="text-xs font-bold text-slate-600">총 0명</span>
+        <button onclick="saveRosterBulk()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-extrabold shadow">명단 저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 3: 시간표 셀 편집 ==================== -->
+  <div id="ttCellModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h3 id="ttCellModalTitle" class="font-extrabold text-base text-slate-800">시간표 편집</h3>
+        <button onclick="closeModal('ttCellModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-600">담당 학급·동아리 선택</label>
+        <select id="ttCellClassInput" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold"></select>
+        <p class="text-[11px] text-slate-500">※ 수업 장소는 [수업진도] 또는 [수업 템플릿]에서 차시별로 설정합니다.</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="clearTtCell()" class="px-3.5 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200">비우기</button>
+        <button onclick="saveTtCell()" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-500">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 4: 수업 중 빠른 관찰·기록 ==================== -->
+  <div id="obsQuickModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square text-amber-500"></i><span>수업 중 관찰·기록 (누적 메모)</span>
+          </h3>
+          <p id="obsModalSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('obsQuickModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="block text-xs font-bold text-slate-700">1. 관찰 학생 선택 (중복 선택 가능)</label>
+          <span id="obsSelectedCount" class="text-[11px] font-extrabold text-emerald-700">선택: 0명</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-filter="all" onclick="setObsGenderFilter('all')" class="obs-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-800 text-[11px] font-bold text-white transition">전체</button>
+          <button type="button" data-filter="남" onclick="setObsGenderFilter('남')" class="obs-filter-btn px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] font-bold text-sky-700 transition">남학생</button>
+          <button type="button" data-filter="여" onclick="setObsGenderFilter('여')" class="obs-filter-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[11px] font-bold text-rose-700 transition">여학생</button>
+          <button type="button" onclick="clearObsSelection()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-500 transition">선택 해제</button>
+        </div>
+        <div id="obsStudentChips" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200"></div>
+      </div>
+
+      <div id="obsHistoryBox" class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span id="obsSelectedStudentLabel" class="text-xs font-extrabold text-amber-900">학생을 선택해 주세요</span>
+          <span id="obsHistoryCount" class="text-[11px] font-bold text-amber-700"></span>
+        </div>
+        <div id="obsHistoryList" class="max-h-44 overflow-y-auto space-y-1 text-xs text-slate-700">
+          <p class="text-slate-400">학생을 선택하면 기존에 누적된 관찰·기록이 표시됩니다.</p>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-700">2. 관찰 내용 입력 (누적 저장)</label>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="appendObsKeyword('팀원을 격려하며 솔선수범하는 리더십을 보임.')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-[11px] font-bold text-slate-700">+ 리더십·격려</button>
+          <button type="button" onclick="appendObsKeyword('기초 기능 습득이 빠르고 정확한 자세로 시범을 보임.')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-[11px] font-bold text-slate-700">+ 뛰어난 운동기능</button>
+          <button type="button" onclick="appendObsKeyword('경기 규칙을 준수하고 페어플레이 정신을 실천함.')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-[11px] font-bold text-slate-700">+ 페어플레이·규칙준수</button>
+          <button type="button" onclick="appendObsKeyword('부족한 동작을 끝까지 반복 연습하며 끈기 있게 성장함.')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-[11px] font-bold text-slate-700">+ 끈기·성실성</button>
+        </div>
+        <textarea id="obsMemoInput" rows="3" placeholder="관찰 내용을 입력하세요." class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal('obsQuickModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold">닫기</button>
+        <button onclick="saveQuickObservation()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-extrabold shadow">관찰·기록 추가 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 4-2: 학급별 수업 메모 (누적 일지) ==================== -->
+  <div id="classMemoModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-note-sticky text-sky-600"></i>
+            <span id="classMemoModalTitle">학급 수업 메모</span>
+          </h3>
+          <p id="classMemoModalSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('classMemoModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-700">이번 수업 기록 추가</label>
+        <textarea id="classMemoInput" rows="3" placeholder="예: 3분단 집중도 양호, 다음 차시 매트 2개 추가 필요 등" class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        <div class="flex justify-end">
+          <button type="button" onclick="saveClassMemo()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-extrabold shadow">
+            메모 저장
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-2 border-t border-slate-200">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-700">이 반에 연결된 누적 수업 메모</span>
+          <span id="classMemoCount" class="text-[11px] font-bold text-sky-700">총 0건</span>
+        </div>
+        <div id="classMemoList" class="max-h-60 overflow-y-auto space-y-2 text-xs text-slate-700"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 5: 수업 템플릿 관리 ==================== -->
+  <div id="templateModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-lg font-extrabold text-slate-800">수업 템플릿 관리 (자유 차시 · 수업 장소 포함)</h3>
+        <button onclick="closeModal('templateModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <select id="editTemplateSelect" onchange="loadTemplateForEdit()" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold"></select>
+        <button onclick="createNewTemplate()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ 새 템플릿</button>
+        <button onclick="deleteCurrentTemplate()" class="px-3 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200">삭제</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1">템플릿 이름 (종목/단원명)</label>
+          <input type="text" id="editTemplateName" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">총 차시 수 (1~40차시)</label>
+          <div class="flex gap-1.5">
+            <input type="number" id="editTemplateCount" min="1" max="40" value="8" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center" />
+            <button type="button" onclick="resizeTemplateRows()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold whitespace-nowrap">적용</button>
+          </div>
+        </div>
+      </div>
+      <div id="editTemplateRows" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="saveEditedTemplate()" class="px-5 py-2 rounded-xl bg-sky-600 text-white text-sm font-extrabold">템플릿 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 6: 수행평가 영역·배점 관리 ==================== -->
+  <div id="evalCriteriaModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-800">수행평가 영역 및 배점 관리</h3>
+          <p id="evalCriteriaGradeNotice" class="text-xs text-sky-700 font-bold mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('evalCriteriaModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="evalCriteriaList" class="space-y-2.5"></div>
+      <button onclick="addEvalCriterionRow()" class="w-full py-2 rounded-xl border border-dashed border-sky-400 text-sky-700 text-xs font-bold hover:bg-sky-50">+ 평가 영역 추가</button>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="saveEvalCriteria()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-extrabold">저장 및 학년 전체 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 7: 엑셀 저장 항목 선택 모달 ==================== -->
+  <div id="excelExportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-file-excel text-emerald-600"></i><span>엑셀 출력 항목 선택</span>
+        </h3>
+        <button onclick="closeModal('excelExportModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p id="excelExportClassLabel" class="text-xs text-slate-600 font-bold"></p>
+      <div class="space-y-2.5">
+        <button onclick="exportEvalExcel('score')" class="w-full p-3.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-left transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-calculator"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-sm text-slate-800">수행평가 점수만 출력</div>
+            <div class="text-[11px] text-slate-500">번호, 이름, 성별, 평가 영역별 점수, 총점</div>
+          </div>
+        </button>
+        <button onclick="exportEvalExcel('obs')" class="w-full p-3.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-left transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-user-pen"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-sm text-slate-800">관찰·기록만 출력</div>
+            <div class="text-[11px] text-slate-500">번호, 이름, 성별, 누적 관찰·기록</div>
+          </div>
+        </button>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button onclick="closeModal('excelExportModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">취소</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- ==================== 모달 7-2: 엑셀 불러오기 항목 선택 모달 ==================== -->
+  <div id="excelImportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-file-import text-teal-600"></i><span>엑셀 불러오기 (기기 이전)</span>
+        </h3>
+        <button onclick="closeModal('excelImportModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p id="excelImportClassLabel" class="text-xs text-slate-600 font-bold"></p>
+      <label class="flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+       <input type="checkbox" id="excelImportMergeObs" class="accent-teal-600" checked />
+       <span>관찰·기록: 기존 기록 유지 및 병합 (중복 제외)</span>
+      </label>
+      <input type="file" id="evalScoreExcelInput" accept=".xlsx,.xls" onchange="importEvalExcel(event, 'score')" class="hidden" />
+      <input type="file" id="evalObsExcelInput" accept=".xlsx,.xls" onchange="importEvalExcel(event, 'obs')" class="hidden" />
+      <div class="space-y-2.5">
+        <button onclick="triggerExcelImport('score')" class="w-full p-3.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-left transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-calculator"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-sm text-slate-800">수행평가 점수 불러오기</div>
+            <div class="text-[11px] text-slate-500">이 프로그램에서 저장한 점수 엑셀 파일 선택</div>
+          </div>
+        </button>
+        <button onclick="triggerExcelImport('obs')" class="w-full p-3.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-left transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-user-pen"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-sm text-slate-800">관찰·기록 불러오기</div>
+            <div class="text-[11px] text-slate-500">이 프로그램에서 저장한 누가기록 엑셀 파일 선택</div>
+          </div>
+        </button>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button onclick="closeModal('excelImportModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 8: 수업자료 등록 / 수정 ==================== -->
+  <div id="resourceModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h3 id="resourceModalTitle" class="text-base font-extrabold text-slate-800">새 수업자료 등록</h3>
+        <button onclick="closeModal('resourceModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">저장 구분</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 cursor-pointer text-xs font-bold has-[:checked]:bg-sky-50 has-[:checked]:border-sky-500 has-[:checked]:text-sky-800">
+              <input type="radio" name="resScopeRadio" value="shared" class="accent-sky-600" checked />
+              <i class="fa-solid fa-school"></i><span>학교 공유 자료</span>
+            </label>
+            <label class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 cursor-pointer text-xs font-bold has-[:checked]:bg-emerald-50 has-[:checked]:border-emerald-500 has-[:checked]:text-emerald-800">
+              <input type="radio" name="resScopeRadio" value="personal" class="accent-emerald-600" />
+              <i class="fa-solid fa-lock"></i><span>개인 자료</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">카테고리</label>
+          <select id="resCatInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+            <option value="구기·네트">구기·네트</option>
+            <option value="육상·체력">육상·체력</option>
+            <option value="표현·무용">표현·무용</option>
+            <option value="안전·이론">안전·이론</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">자료 제목</label>
+          <input type="text" id="resTitleInput" placeholder="예: 배드민턴 하이클리어 스텝 영상" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">링크 URL</label>
+          <input type="url" id="resUrlInput" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">자료 설명 (상세 메모)</label>
+          <textarea id="resDescInput" rows="4" placeholder="수업 활용 포인트, 준비물 등을 적어주세요." class="w-full p-3 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="saveResourceItem()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-extrabold">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toastMsg" class="px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg"></div>
+  </div>
+
+  <script src="js/state-and-firebase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/today.js"></script>
+  <script src="js/timetable.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/eval.js"></script>
+  <script src="js/resources.js"></script>
+  <script src="js/tools.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
